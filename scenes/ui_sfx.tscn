@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" uid="uid://cxjty0brv6qdh" path="res://assets/audio/ui_enter.ogg" id="1_sfx"]
+[ext_resource type="AudioStream" uid="uid://dvs7je8btbvxl" path="res://assets/audio/ui_others.ogg" id="2_others"]
+
+[node name="UiSfxPlayer" type="AudioStreamPlayer"]
+stream = ExtResource("1_sfx")
+
+[node name="Others" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_others")

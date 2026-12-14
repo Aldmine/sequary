@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menu_music.gd" id="1_mm"]
+[ext_resource type="AudioStream" uid="uid://dwxt4b0su1b0d" path="res://assets/audio/start.mp3" id="2_music"]
+
+[node name="MenuMusic" type="AudioStreamPlayer"]
+stream = ExtResource("2_music")
+volume_db = -8.0
+autoplay = true
+script = ExtResource("1_mm")

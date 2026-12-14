@@ -1,0 +1,113 @@
+[gd_scene format=3 uid="uid://cvf7460w7do8w"]
+
+[ext_resource type="Script" uid="uid://bnyutwybxqxpu" path="res://src/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" uid="uid://bshobp77d57p2" path="res://assets/images/ui/btn_play_norm.png" id="2_ekxnf"]
+[ext_resource type="Texture2D" uid="uid://b7iuln7cdnmvx" path="res://assets/images/ui/btn_exit_norm.png" id="3_bqqt6"]
+[ext_resource type="Texture2D" uid="uid://dqhxuwfpjjk5m" path="res://assets/images/ui/btn_settings_norm.png" id="4_wu84c"]
+[ext_resource type="Script" uid="uid://c18pxg2pr7ypl" path="res://src/ui/menu_btn.gd" id="5_card"]
+[ext_resource type="Texture2D" uid="uid://codt2nwg20d5u" path="res://assets/images/ui/btn_play_prsd.png" id="7_prsd_play"]
+[ext_resource type="Texture2D" uid="uid://bbco7e04581rh" path="res://assets/images/ui/btn_exit_prsd.png" id="8_prsd_exit"]
+[ext_resource type="Texture2D" uid="uid://df0lhm4xw3i5u" path="res://assets/images/ui/btn_settings_prsd.png" id="9_prsd_set"]
+[ext_resource type="Script" uid="uid://bgj5n41gffn7t" path="res://src/ui/menu_glitch.gd" id="10_glitch"]
+[ext_resource type="Shader" uid="uid://dpp5xoonw8rcq" path="res://resources/shaders/menu_glitch.gdshader" id="11_shader"]
+[ext_resource type="Theme" path="res://resources/main.tres" id="12_theme"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glitch"]
+shader = ExtResource("11_shader")
+shader_parameter/strength = 0.0
+
+[node name="MainMenu" type="Control" unique_id=768804665]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("12_theme")
+script = ExtResource("1_menu")
+metadata/_edit_lock_ = true
+
+[node name="Background" type="Panel" parent="." unique_id=2079891504]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="NewLayer" type="CanvasLayer" parent="." unique_id=1118864568]
+
+[node name="Start" type="Control" parent="NewLayer" unique_id=1191565765]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 680.0
+offset_bottom = 680.0
+mouse_default_cursor_shape = 2
+script = ExtResource("5_card")
+texture = ExtResource("2_ekxnf")
+texture_pressed = ExtResource("7_prsd_play")
+quad = PackedVector2Array(0, 0, 0, 360, 360, 360, 360, 0)
+inner_points = PackedVector2Array(120, 100, 120, 260, 260, 180)
+draw_scale = 1.5
+rest_center = Vector2(278, 358)
+action = "start"
+
+[node name="Exit" type="Control" parent="NewLayer" unique_id=439133676]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 680.0
+offset_bottom = 680.0
+mouse_default_cursor_shape = 2
+script = ExtResource("5_card")
+texture = ExtResource("3_bqqt6")
+texture_pressed = ExtResource("8_prsd_exit")
+quad = PackedVector2Array(0, 0, 0, 360, 360, 360, 360, 0)
+inner_points = PackedVector2Array(96, 180, 252, 264, 252, 96)
+base_scale = 0.6222222
+rest_center = Vector2(1045, 476)
+phase = 2.0943952
+action = "quit"
+
+[node name="Settings" type="Control" parent="NewLayer" unique_id=2079306431]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 680.0
+offset_bottom = 680.0
+mouse_default_cursor_shape = 2
+script = ExtResource("5_card")
+texture = ExtResource("4_wu84c")
+texture_pressed = ExtResource("9_prsd_set")
+quad = PackedVector2Array(0, 0, 0, 360, 360, 360, 360, 0)
+inner_points = PackedVector2Array(88, 180.00002, 256, 268, 256, 92)
+base_scale = 0.80277795
+rest_center = Vector2(966, 230)
+phase = 4.1887903
+action = "settings"
+
+[node name="Title" type="Label" parent="NewLayer" unique_id=131618691]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -181.0
+offset_right = 181.0
+offset_bottom = 110.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 80
+text = "SEQUARY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Glitch" type="CanvasLayer" parent="." unique_id=1782007757]
+layer = 64
+script = ExtResource("10_glitch")
+
+[node name="Rect" type="ColorRect" parent="Glitch" unique_id=1873658760]
+material = SubResource("ShaderMaterial_glitch")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/_edit_lock_ = true

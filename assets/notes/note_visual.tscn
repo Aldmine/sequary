@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://k4bcwvxx2xqk"]
+
+[ext_resource type="Script" uid="uid://kx6bvj5lb4at" path="res://assets/notes/note_visual.gd" id="1_script"]
+
+[node name="NoteVisual" type="Node2D" unique_id=546228025]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]

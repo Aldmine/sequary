@@ -1,0 +1,97 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/results.gd" id="1_results"]
+[ext_resource type="Theme" path="res://resources/main.tres" id="2_theme"]
+
+[node name="Results" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_results")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -290.0
+offset_right = 360.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "结算"
+horizontal_alignment = 1
+
+[node name="GradeLabel" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "-"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "0"
+horizontal_alignment = 1
+
+[node name="AccLabel" type="Label" parent="Box"]
+layout_mode = 2
+text = "准确率 --"
+horizontal_alignment = 1
+
+[node name="ComboLabel" type="Label" parent="Box"]
+layout_mode = 2
+text = "最高连击 -"
+horizontal_alignment = 1
+
+[node name="CountsLabel" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Box"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="RetryButton" type="Button" parent="Box/Buttons"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+text = "重新开始"
+
+[node name="SelectButton" type="Button" parent="Box/Buttons"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+text = "选曲"
+
+[node name="MenuButton" type="Button" parent="Box/Buttons"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+text = "主菜单"
