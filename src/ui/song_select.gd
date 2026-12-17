@@ -1,8 +1,13 @@
 extends Control
 
 const MISSING_HINT := "谱面包文件已丢失或无法读取，请选择对列表中该谱面条目的操作。"
+const PREVIEW_MS := 15000.0
+const PREVIEW_FADE_IN := 1.0
 
 var _charts: Array = []
+var _preview: AudioStreamPlayer
+var _preview_path := ""
+var _preview_tween: Tween
 
 @onready var list: ItemList = $Margin/VBox/Body/ChartList
 @onready var detail_title: Label = $Margin/VBox/Body/Detail/DetailTitle
@@ -14,6 +19,9 @@ var _charts: Array = []
 @onready var delete_button: Button = $Margin/VBox/TopBar/DeleteButton
 
 func _ready() -> void:
+	_preview = AudioStreamPlayer.new()
+	_preview.name = "Preview"
+	add_child(_preview)
 	start_button.disabled = true
 	practice_button.disabled = true
 	autoplay_button.disabled = true
@@ -51,6 +59,7 @@ func _reload(keep_path := "") -> void:
 		practice_button.disabled = true
 		autoplay_button.disabled = true
 		delete_button.disabled = true
+		_stop_preview()
 		return
 
 	var index := 0
@@ -79,6 +88,50 @@ func _on_select(index: int) -> void:
 	practice_button.disabled = false
 	autoplay_button.disabled = false
 	delete_button.disabled = bool(c["builtin"])
+	_play_preview(str(c["path"]))
+
+func _stop_preview() -> void:
+	_preview_path = ""
+	if _preview_tween != null and _preview_tween.is_valid():
+		_preview_tween.kill()
+	if _preview == null:
+		return
+	_preview.stop()
+	_preview.stream = null
+
+func _play_preview(path: String) -> void:
+	if path != "" and path == _preview_path and _preview.playing:
+		return
+	_preview_path = path
+	if _preview_tween != null and _preview_tween.is_valid():
+		_preview_tween.kill()
+	_preview.stop()
+	_preview.stream = null
+	if path == "" or not FileAccess.file_exists(path):
+		return
+	var st := ChartPackage.preview_audio(path)
+	if st == null:
+		return
+	_preview.stream = st
+	_start_preview_fade()
+
+func _start_preview_fade() -> void:
+	if _preview_tween != null and _preview_tween.is_valid():
+		_preview_tween.kill()
+	_preview.volume_linear = 0.0
+	_preview.play(0.0)
+	var target := Sequary.hall_music_linear()
+	if target <= 0.0001:
+		return
+	_preview_tween = create_tween()
+	_preview_tween.tween_property(_preview, "volume_linear", target, PREVIEW_FADE_IN)
+
+func _process(_delta: float) -> void:
+	if _preview == null or not _preview.playing or _preview.stream == null:
+		return
+	var limit := minf(PREVIEW_MS / 1000.0, _preview.stream.get_length())
+	if limit > 0.0 and _preview.get_playback_position() >= limit:
+		_start_preview_fade()
 
 func _selected() -> Dictionary:
 	var sel := list.get_selected_items()

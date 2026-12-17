@@ -85,6 +85,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	audio.name = "Music"
+	audio.volume_db = Sequary.chart_music_db()
 	add_child(audio)
 	audio.finished.connect(_on_audio_finished)
 
@@ -95,6 +96,7 @@ func _ready() -> void:
 	for i in HIT_SFX_VOICES:
 		var p := AudioStreamPlayer.new()
 		p.name = "HitSfx%d" % i
+		p.volume_db = Sequary.hit_sfx_db()
 		add_child(p)
 		_hit_players.append(p)
 

@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rct8m8xr1gw2"]
 
-[ext_resource type="Script" path="res://src/ui/menu_music.gd" id="1_mm"]
-[ext_resource type="AudioStream" uid="uid://dwxt4b0su1b0d" path="res://assets/audio/start.mp3" id="2_music"]
+[ext_resource type="Script" uid="uid://bt8scpe86t5kd" path="res://src/ui/menu_music.gd" id="1_mm"]
+[ext_resource type="AudioStream" uid="uid://5c4jl4d0hkkp" path="res://assets/audio/start.ogg" id="1_uvdmk"]
 
-[node name="MenuMusic" type="AudioStreamPlayer"]
-stream = ExtResource("2_music")
+[node name="MenuMusic" type="AudioStreamPlayer" unique_id=1316121068]
+stream = ExtResource("1_uvdmk")
 volume_db = -8.0
 autoplay = true
 script = ExtResource("1_mm")

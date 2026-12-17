@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://jyg6vanpb4x6"]
+
+[ext_resource type="Texture2D" uid="uid://cjfseocqbsvl1" path="res://assets/images/ui/main_menu/glowing_block.png" id="2_dhb1x"]
+[ext_resource type="Texture2D" uid="uid://cyemaximy66wa" path="res://assets/images/ui/main_menu/ground_surface.png" id="2_y438l"]
+[ext_resource type="Texture2D" uid="uid://dwdvt5tjlgvsx" path="res://assets/images/ui/main_menu/title.png" id="3_dhb1x"]
+[ext_resource type="Texture2D" uid="uid://pc45j6nc7wur" path="res://assets/images/ui/main_menu/glowing_circle.png" id="4_477tu"]
+[ext_resource type="Texture2D" uid="uid://c6grwb8dyov4g" path="res://assets/images/ui/main_menu/glowing_ring.png" id="5_oskgx"]
+
+[node name="MainMenu" type="Control" unique_id=538404210]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_lock_ = true
+
+[node name="GlitchEffect" type="Control" parent="." unique_id=1981279844]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Ground" type="TextureRect" parent="GlitchEffect" unique_id=244827986]
+modulate = Color(0.12685117, 0.14356673, 0.29584318, 1)
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+texture = ExtResource("2_y438l")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Block0" type="TextureRect" parent="GlitchEffect" unique_id=551652502]
+modulate = Color(0.39215687, 0.43137255, 0.70980394, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -499.0
+offset_top = 317.0
+offset_right = 292.786
+offset_bottom = 906.4183
+grow_horizontal = 2
+rotation = -0.9126333
+texture = ExtResource("2_dhb1x")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Block1" type="TextureRect" parent="GlitchEffect" unique_id=489718972]
+modulate = Color(0.28627452, 0.36078432, 0.6627451, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -408.0
+offset_top = 43.0
+offset_right = 293.41504
+offset_bottom = 515.9767
+grow_horizontal = 2
+rotation = -0.2617994
+texture = ExtResource("2_dhb1x")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Block2" type="TextureRect" parent="GlitchEffect" unique_id=1591467663]
+modulate = Color(0.1882353, 0.20392157, 0.23921569, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -266.0
+offset_top = -78.0
+offset_right = 341.89294
+offset_bottom = 331.64032
+grow_horizontal = 2
+rotation = 0.17377678
+texture = ExtResource("2_dhb1x")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="TextureRect" parent="GlitchEffect" unique_id=1282354992]
+layout_mode = 0
+offset_left = 147.0
+offset_top = 127.0
+offset_right = 1122.0
+offset_bottom = 250.00003
+texture = ExtResource("3_dhb1x")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BlurEffect" type="Control" parent="." unique_id=1598932958]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ParticleLight" type="TextureRect" parent="BlurEffect" unique_id=1893682903]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("4_477tu")
+
+[node name="ParticleDark" type="TextureRect" parent="BlurEffect" unique_id=1394263684]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("5_oskgx")

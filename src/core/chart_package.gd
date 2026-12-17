@@ -100,6 +100,21 @@ func _read() -> String:
 	zr.close()
 	return ""
 
+static func preview_audio(path: String) -> AudioStream:
+	var zr := _open_zip(path)
+	if zr == null:
+		return null
+	var entries := _index(zr)
+	var out: AudioStream = null
+	for want in ENTRY_AUDIO:
+		var entry := str(entries.get(String(want), ""))
+		if entry == "":
+			continue
+		out = _decode_audio(String(want), zr.read_file(entry))
+		break
+	zr.close()
+	return out
+
 static func _open_zip(path: String) -> ZIPReader:
 	if not FileAccess.file_exists(path):
 		return null

@@ -7,10 +7,15 @@ const IMPORT_DIR := "user://user_charts"
 const CHART_DIRS := [
 	"res://charts",
 ]
+const HALL_MUSIC_DB := -8.0
 
 var settings := {
 	"bgboard_alpha": 0.96,
 	"master_volume": 1.0,
+	"hall_music_volume": 1.0,
+	"ui_volume": 1.0,
+	"chart_music_volume": 1.0,
+	"hit_sfx_volume": 1.0,
 	"fps_unlimited": false,
 	"max_fps": 60,
 	"chart_offset_ms": 0,
@@ -29,8 +34,8 @@ var _external_loaded := false
 
 func _ready() -> void:
 	_load_settings()
-	_apply_audio_settings()
 	_apply_display_settings()
+	_apply_audio_settings.call_deferred()
 
 
 func _load_settings() -> void:
@@ -41,6 +46,10 @@ func _load_settings() -> void:
 		settings["max_fps"] = clampi(int(cf.get_value("display", "max_fps", 60)), 20, 120)
 		settings["chart_offset_ms"] = clampi(int(cf.get_value("play", "chart_offset_ms", 0)), -500, 500)
 		settings["master_volume"] = clampf(float(cf.get_value("audio", "master_volume", 1.0)), 0.0, 1.0)
+		settings["hall_music_volume"] = clampf(float(cf.get_value("audio", "hall_music_volume", 1.0)), 0.0, 1.0)
+		settings["ui_volume"] = clampf(float(cf.get_value("audio", "ui_volume", 1.0)), 0.0, 1.0)
+		settings["chart_music_volume"] = clampf(float(cf.get_value("audio", "chart_music_volume", 1.0)), 0.0, 1.0)
+		settings["hit_sfx_volume"] = clampf(float(cf.get_value("audio", "hit_sfx_volume", 1.0)), 0.0, 1.0)
 		settings["practice_pause_miss"] = bool(cf.get_value("practice", "pause_miss", false))
 		settings["practice_pause_nbad"] = bool(cf.get_value("practice", "pause_nbad", false))
 		settings["multi_highlight"] = bool(cf.get_value("display", "multi_highlight", true))
@@ -52,6 +61,10 @@ func save_settings() -> void:
 	cf.set_value("display", "max_fps", int(settings["max_fps"]))
 	cf.set_value("play", "chart_offset_ms", int(settings["chart_offset_ms"]))
 	cf.set_value("audio", "master_volume", float(settings["master_volume"]))
+	cf.set_value("audio", "hall_music_volume", float(settings["hall_music_volume"]))
+	cf.set_value("audio", "ui_volume", float(settings["ui_volume"]))
+	cf.set_value("audio", "chart_music_volume", float(settings["chart_music_volume"]))
+	cf.set_value("audio", "hit_sfx_volume", float(settings["hit_sfx_volume"]))
 	cf.set_value("practice", "pause_miss", bool(settings["practice_pause_miss"]))
 	cf.set_value("practice", "pause_nbad", bool(settings["practice_pause_nbad"]))
 	cf.set_value("display", "multi_highlight", bool(settings["multi_highlight"]))
@@ -65,6 +78,22 @@ func set_bgboard_alpha(value: float) -> void:
 
 func set_master_volume(value: float) -> void:
 	settings["master_volume"] = clampf(value, 0.0, 1.0)
+	save_settings()
+
+func set_hall_music_volume(value: float) -> void:
+	settings["hall_music_volume"] = clampf(value, 0.0, 1.0)
+	save_settings()
+
+func set_ui_volume(value: float) -> void:
+	settings["ui_volume"] = clampf(value, 0.0, 1.0)
+	save_settings()
+
+func set_chart_music_volume(value: float) -> void:
+	settings["chart_music_volume"] = clampf(value, 0.0, 1.0)
+	save_settings()
+
+func set_hit_sfx_volume(value: float) -> void:
+	settings["hit_sfx_volume"] = clampf(value, 0.0, 1.0)
 	save_settings()
 
 func set_max_fps(value: int) -> void:
@@ -86,6 +115,29 @@ func set_chart_offset_ms(value: int) -> void:
 func _apply_audio_settings() -> void:
 	var v := clampf(float(settings["master_volume"]), 0.0, 1.0)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.0001)))
+	var root := get_tree().root
+	var music := root.get_node_or_null("MenuMusic")
+	if music != null:
+		music.set("volume_db", hall_music_db())
+	var sfx := root.get_node_or_null("UiSfxPlayer")
+	if sfx != null:
+		var ui_db := linear_to_db(maxf(clampf(float(settings["ui_volume"]), 0.0, 1.0), 0.0001))
+		sfx.set("volume_db", ui_db)
+		var others := sfx.get_node_or_null("Others")
+		if others != null:
+			others.set("volume_db", ui_db)
+
+func hall_music_db() -> float:
+	return HALL_MUSIC_DB + linear_to_db(maxf(clampf(float(settings["hall_music_volume"]), 0.0, 1.0), 0.0001))
+
+func hall_music_linear() -> float:
+	return db_to_linear(hall_music_db())
+
+func chart_music_db() -> float:
+	return linear_to_db(maxf(clampf(float(settings["chart_music_volume"]), 0.0, 1.0), 0.0001))
+
+func hit_sfx_db() -> float:
+	return linear_to_db(maxf(clampf(float(settings["hit_sfx_volume"]), 0.0, 1.0), 0.0001))
 
 func _apply_display_settings() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)

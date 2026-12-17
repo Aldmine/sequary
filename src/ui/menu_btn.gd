@@ -33,11 +33,16 @@ const PITCH_JITTER := 0.2
 @export var rest_center := Vector2.ZERO
 @export var phase := 0.0
 @export var action := ""
+@export var tilt_deg := 10.0
+@export var tilt_focal := 700.0
+@export var tilt_shift_px := Vector2(10.0, 6.0)
 
 var fit_scale := 1.0
 var fit_center := Vector2.ZERO
+var tilt := Vector2.ZERO
 
 var _t := 0.0
+var _raw := PackedVector2Array()
 var _corners := PackedVector2Array()
 var _xs := PackedFloat64Array()
 var _ys := PackedFloat64Array()
@@ -51,7 +56,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_norm_texture = texture
-	_corners = quad.duplicate()
+	_raw = quad.duplicate()
+	_corners = _project_all(_raw)
 	fit_center = rest_center
 	var r := rigid_rect
 	for p in inner_points:
@@ -67,11 +73,37 @@ func _sync_grid(r: Rect2) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	var p := _pose(_t)
-	_corners = p["corners"]
-	position = fit_center + p["off"] - Vector2(BOX, BOX) * 0.5
+	_raw = p["corners"]
+	_corners = _project_all(_raw)
+	position = fit_center + p["off"] + tilt * tilt_shift_px - Vector2(BOX, BOX) * 0.5
 	rotation = p["rot"]
 	scale = Vector2(p["sc"], p["sc"])
 	queue_redraw()
+
+func _project_all(points: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(points.size())
+	for i in points.size():
+		out[i] = _project_local(points[i])
+	return out
+
+func _project_local(p: Vector2) -> Vector2:
+	if tilt == Vector2.ZERO:
+		return p
+	var c := Vector2(SIDE, SIDE) * 0.5
+	var q := p - c
+	var yaw := deg_to_rad(tilt.x * tilt_deg)
+	var pitch := deg_to_rad(tilt.y * tilt_deg)
+	var cy := cos(yaw)
+	var sy := sin(yaw)
+	var x1 := q.x * cy
+	var z1 := -q.x * sy
+	var cp := cos(pitch)
+	var sp := sin(pitch)
+	var y2 := q.y * cp - z1 * sp
+	var z2 := q.y * sp + z1 * cp
+	var persp := tilt_focal / maxf(tilt_focal - z2, tilt_focal * 0.25)
+	return c + Vector2(x1, y2) * persp
 
 func _pose(t: float) -> Dictionary:
 	return {
@@ -174,7 +206,7 @@ func _draw() -> void:
 			for d in CELL_CORNERS:
 				var gi: int = i + d.x
 				var gj: int = j + d.y
-				pts.append(BTN_ORIGIN + _grid_point(gi, gj))
+				pts.append(BTN_ORIGIN + _project_local(_grid_point(gi, gj)))
 				uvs.append(Vector2(_xs[gi], _ys[gj]) / SIDE)
 			draw_polygon(pts, _colors, uvs, texture)
 
@@ -185,14 +217,14 @@ func _grid_point(i: int, j: int) -> Vector2:
 	var ev := j == 0 or j == 3
 	if eu and ev:
 		if j == 0:
-			return _corners[0] if i == 0 else _corners[3]
-		return _corners[1] if i == 0 else _corners[2]
+			return _raw[0] if i == 0 else _raw[3]
+		return _raw[1] if i == 0 else _raw[2]
 	if ev:
 		if j == 0:
-			return _corners[0].lerp(_corners[3], u / SIDE)
-		return _corners[1].lerp(_corners[2], u / SIDE)
+			return _raw[0].lerp(_raw[3], u / SIDE)
+		return _raw[1].lerp(_raw[2], u / SIDE)
 	if eu:
 		if i == 0:
-			return _corners[0].lerp(_corners[1], v / SIDE)
-		return _corners[3].lerp(_corners[2], v / SIDE)
+			return _raw[0].lerp(_raw[1], v / SIDE)
+		return _raw[3].lerp(_raw[2], v / SIDE)
 	return Vector2(u, v)

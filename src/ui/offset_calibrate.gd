@@ -17,12 +17,14 @@ const FLASH_MS := 800.0
 const NOTE_SIZE := Vector2(200.0, 24.0)
 const FADE_IN_S := 2.0
 const AUDIO_DB := -6.0
+const HIT_SFX: AudioStream = preload("res://assets/audio/click_0.ogg")
 
 const COLOR_PERFECT := Color(0.7921569, 0.28627452, 1.0)
 const COLOR_NBAD := Color(0.1882353, 0.90588236, 0.0)
 
 var _note_tex: Texture2D = preload("res://assets/images/notes/t.png")
 var _player: AudioStreamPlayer
+var _hit_player: AudioStreamPlayer
 var _cycle_ms := 2000.0
 var BEAT_MS := 60000.0 / BPM
 var NOTE_SPEED := 222.0
@@ -36,6 +38,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(_sync_speed)
 	_setup_audio()
+	_setup_hit_audio()
 	_sync_speed()
 
 func _line_gap() -> float:
@@ -61,10 +64,18 @@ func _setup_audio() -> void:
 	add_child(_player)
 	_player.play()
 
+func _setup_hit_audio() -> void:
+	_hit_player = AudioStreamPlayer.new()
+	_hit_player.stream = HIT_SFX
+	_hit_player.volume_db = Sequary.hit_sfx_db()
+	add_child(_hit_player)
+
 func _process(delta: float) -> void:
 	_fade = minf(_fade + delta / FADE_IN_S, 1.0)
 	if _player != null:
 		_player.volume_db = AUDIO_DB + linear_to_db(maxf(_fade, 0.0001))
+	if _hit_player != null:
+		_hit_player.volume_db = Sequary.hit_sfx_db()
 	_prune_flashes()
 	queue_redraw()
 
@@ -126,6 +137,9 @@ func _apply(line: int, dt: float) -> void:
 		"color": col,
 		"t0": _now_ms(),
 	})
+	if _hit_player != null:
+		_hit_player.volume_db = Sequary.hit_sfx_db()
+		_hit_player.play()
 
 func _prune_flashes() -> void:
 	var now := _now_ms()

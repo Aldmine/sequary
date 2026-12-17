@@ -11,9 +11,8 @@ config_version=5
 [application]
 
 config/name="Sequary"
-config/version="0.10.29"
 run/main_scene="res://scenes/main_menu.tscn"
-config/features=PackedStringArray("4.7", "Mobile")
+config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0, 0, 0.14117648, 1)
 config/icon="uid://bb7b551dghco3"
 config/windows_native_icon="res://icon.ico"
@@ -32,6 +31,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[input_devices]
+
+sensors/enable_gyroscope=true
 
 [physics]
 

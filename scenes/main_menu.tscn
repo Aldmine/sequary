@@ -1,33 +1,60 @@
 [gd_scene format=3 uid="uid://cvf7460w7do8w"]
 
 [ext_resource type="Script" uid="uid://bnyutwybxqxpu" path="res://src/ui/main_menu.gd" id="1_menu"]
-[ext_resource type="Texture2D" uid="uid://bshobp77d57p2" path="res://assets/images/ui/btn_play_norm.png" id="2_ekxnf"]
-[ext_resource type="Texture2D" uid="uid://b7iuln7cdnmvx" path="res://assets/images/ui/btn_exit_norm.png" id="3_bqqt6"]
-[ext_resource type="Texture2D" uid="uid://dqhxuwfpjjk5m" path="res://assets/images/ui/btn_settings_norm.png" id="4_wu84c"]
-[ext_resource type="Script" uid="uid://c18pxg2pr7ypl" path="res://src/ui/menu_btn.gd" id="5_card"]
-[ext_resource type="Texture2D" uid="uid://codt2nwg20d5u" path="res://assets/images/ui/btn_play_prsd.png" id="7_prsd_play"]
-[ext_resource type="Texture2D" uid="uid://bbco7e04581rh" path="res://assets/images/ui/btn_exit_prsd.png" id="8_prsd_exit"]
-[ext_resource type="Texture2D" uid="uid://df0lhm4xw3i5u" path="res://assets/images/ui/btn_settings_prsd.png" id="9_prsd_set"]
-[ext_resource type="Script" uid="uid://bgj5n41gffn7t" path="res://src/ui/menu_glitch.gd" id="10_glitch"]
-[ext_resource type="Shader" uid="uid://dpp5xoonw8rcq" path="res://resources/shaders/menu_glitch.gdshader" id="11_shader"]
-[ext_resource type="Theme" path="res://resources/main.tres" id="12_theme"]
+[ext_resource type="Theme" uid="uid://c0edri3gfe413" path="res://resources/main.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://cyemaximy66wa" path="res://assets/images/ui/main_menu/ground_surface.png" id="3_ground"]
+[ext_resource type="Texture2D" uid="uid://cjfseocqbsvl1" path="res://assets/images/ui/main_menu/glowing_block.png" id="4_block"]
+[ext_resource type="Texture2D" uid="uid://dwdvt5tjlgvsx" path="res://assets/images/ui/main_menu/title.png" id="5_title"]
+[ext_resource type="Script" uid="uid://c18pxg2pr7ypl" path="res://src/ui/menu_btn.gd" id="6_btn"]
+[ext_resource type="Texture2D" uid="uid://fxfc828enon6" path="res://assets/images/ui/main_menu/btn_start.png" id="7_start"]
+[ext_resource type="Texture2D" uid="uid://t6vpuhw7op81" path="res://assets/images/ui/main_menu/btn_settings.png" id="8_settings"]
+[ext_resource type="Texture2D" uid="uid://e4v4b7bjhxih" path="res://assets/images/ui/main_menu/btn_exit.png" id="9_exit"]
+[ext_resource type="Texture2D" uid="uid://uodjqbke71q" path="res://assets/images/ui/main_menu/button.png" id="10_button"]
+[ext_resource type="Script" uid="uid://b5uysgx6wl47m" path="res://src/ui/menu_particles.gd" id="11_particles"]
+[ext_resource type="Script" uid="uid://bgj5n41gffn7t" path="res://src/ui/menu_glitch.gd" id="13_glitch"]
+[ext_resource type="Shader" uid="uid://dpp5xoonw8rcq" path="res://resources/shaders/menu_glitch.gdshader" id="14_glitch_shader"]
+[ext_resource type="Script" uid="uid://c6bk2kcvt2jwn" path="res://src/ui/menu_masks.gd" id="15_masks"]
+[ext_resource type="Shader" uid="uid://cih73lslypfbp" path="res://resources/shaders/menu_mask.gdshader" id="16_mask_shader"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_start"]
+atlas = ExtResource("7_start")
+region = Rect2(515, 149, 351, 350)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pressed"]
+atlas = ExtResource("10_button")
+region = Rect2(515, 149, 351, 350)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_exit"]
+atlas = ExtResource("9_exit")
+region = Rect2(515, 149, 351, 350)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_settings"]
+atlas = ExtResource("8_settings")
+region = Rect2(515, 149, 351, 350)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glitch"]
-shader = ExtResource("11_shader")
+shader = ExtResource("14_glitch_shader")
 shader_parameter/strength = 0.0
 
-[node name="MainMenu" type="Control" unique_id=768804665]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mask"]
+shader = ExtResource("16_mask_shader")
+shader_parameter/mask_a = Vector4(0, 0, 0, 0)
+shader_parameter/mask_b = Vector4(0, 0, 0, 0)
+shader_parameter/mode_a = 0
+shader_parameter/mode_b = 0
+
+[node name="MainMenu" type="Control" unique_id=848331929]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("12_theme")
+theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
 metadata/_edit_lock_ = true
 
-[node name="Background" type="Panel" parent="." unique_id=2079891504]
+[node name="Background" type="Panel" parent="." unique_id=188175928]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,32 +63,114 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="NewLayer" type="CanvasLayer" parent="." unique_id=1118864568]
+[node name="GlitchEffect" type="Control" parent="." unique_id=1652766522]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="Start" type="Control" parent="NewLayer" unique_id=1191565765]
-layout_mode = 3
+[node name="Ground" type="TextureRect" parent="GlitchEffect" unique_id=1520872396]
+modulate = Color(0.12685117, 0.14356673, 0.29584318, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_ground")
+expand_mode = 1
+
+[node name="Block0" type="TextureRect" parent="GlitchEffect" unique_id=669058858]
+modulate = Color(0.39215687, 0.43137255, 0.70980394, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -419.58978
+offset_top = -110.64374
+offset_right = 372.1962
+offset_bottom = 478.77457
+grow_horizontal = 2
+rotation = -0.9126333
+pivot_offset = Vector2(395.893, 294.70917)
+mouse_filter = 2
+texture = ExtResource("4_block")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Block1" type="TextureRect" parent="GlitchEffect" unique_id=99625736]
+modulate = Color(0.28627452, 0.36078432, 0.6627451, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -358.74237
+offset_top = -55.82794
+offset_right = 342.67267
+offset_bottom = 417.14877
+grow_horizontal = 2
+rotation = -0.2617994
+pivot_offset = Vector2(350.70752, 236.48834)
+mouse_filter = 2
+texture = ExtResource("4_block")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Block2" type="TextureRect" parent="GlitchEffect" unique_id=1975880188]
+modulate = Color(0.1882353, 0.20392157, 0.23921569, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -305.9919
+offset_top = -28.531443
+offset_right = 301.90103
+offset_bottom = 381.1089
+grow_horizontal = 2
+rotation = 0.17377678
+pivot_offset = Vector2(303.94647, 204.82016)
+mouse_filter = 2
+texture = ExtResource("4_block")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="TextureRect" parent="GlitchEffect" unique_id=2008951115]
+layout_mode = 0
+offset_left = 147.0
+offset_top = 127.0
+offset_right = 1122.0
+offset_bottom = 250.0
+mouse_filter = 2
+texture = ExtResource("5_title")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Start" type="Control" parent="GlitchEffect" unique_id=1622641883]
 anchors_preset = 0
 offset_right = 680.0
 offset_bottom = 680.0
 mouse_default_cursor_shape = 2
-script = ExtResource("5_card")
-texture = ExtResource("2_ekxnf")
-texture_pressed = ExtResource("7_prsd_play")
+script = ExtResource("6_btn")
+texture = SubResource("AtlasTexture_start")
+texture_pressed = SubResource("AtlasTexture_pressed")
 quad = PackedVector2Array(0, 0, 0, 360, 360, 360, 360, 0)
 inner_points = PackedVector2Array(120, 100, 120, 260, 260, 180)
 draw_scale = 1.5
 rest_center = Vector2(278, 358)
 action = "start"
 
-[node name="Exit" type="Control" parent="NewLayer" unique_id=439133676]
-layout_mode = 3
+[node name="Exit" type="Control" parent="GlitchEffect" unique_id=1065221815]
 anchors_preset = 0
 offset_right = 680.0
 offset_bottom = 680.0
 mouse_default_cursor_shape = 2
-script = ExtResource("5_card")
-texture = ExtResource("3_bqqt6")
-texture_pressed = ExtResource("8_prsd_exit")
+script = ExtResource("6_btn")
+texture = SubResource("AtlasTexture_exit")
+texture_pressed = SubResource("AtlasTexture_pressed")
 quad = PackedVector2Array(0, 0, 0, 360, 360, 360, 360, 0)
 inner_points = PackedVector2Array(96, 180, 252, 264, 252, 96)
 base_scale = 0.6222222
@@ -69,15 +178,14 @@ rest_center = Vector2(1045, 476)
 phase = 2.0943952
 action = "quit"
 
-[node name="Settings" type="Control" parent="NewLayer" unique_id=2079306431]
-layout_mode = 3
+[node name="Settings" type="Control" parent="GlitchEffect" unique_id=1754197071]
 anchors_preset = 0
 offset_right = 680.0
 offset_bottom = 680.0
 mouse_default_cursor_shape = 2
-script = ExtResource("5_card")
-texture = ExtResource("4_wu84c")
-texture_pressed = ExtResource("9_prsd_set")
+script = ExtResource("6_btn")
+texture = SubResource("AtlasTexture_settings")
+texture_pressed = SubResource("AtlasTexture_pressed")
 quad = PackedVector2Array(0, 0, 0, 360, 360, 360, 360, 0)
 inner_points = PackedVector2Array(88, 180.00002, 256, 268, 256, 92)
 base_scale = 0.80277795
@@ -85,25 +193,43 @@ rest_center = Vector2(966, 230)
 phase = 4.1887903
 action = "settings"
 
-[node name="Title" type="Label" parent="NewLayer" unique_id=131618691]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -181.0
-offset_right = 181.0
-offset_bottom = 110.0
+[node name="BlurEffect" type="Control" parent="." unique_id=1721798918]
+modulate = Color(1, 1, 1, 0.3137255)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 80
-text = "SEQUARY"
-horizontal_alignment = 1
-vertical_alignment = 1
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_particles")
 
-[node name="Glitch" type="CanvasLayer" parent="." unique_id=1782007757]
+[node name="Group" type="Control" parent="BlurEffect" unique_id=1333043263]
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="Glitch" type="CanvasLayer" parent="." unique_id=1074013556]
 layer = 64
-script = ExtResource("10_glitch")
+script = ExtResource("13_glitch")
 
-[node name="Rect" type="ColorRect" parent="Glitch" unique_id=1873658760]
+[node name="Rect" type="ColorRect" parent="Glitch" unique_id=1067709617]
 material = SubResource("ShaderMaterial_glitch")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="MaskLayer" type="CanvasLayer" parent="." unique_id=705582922]
+layer = 65
+script = ExtResource("15_masks")
+
+[node name="Rect" type="ColorRect" parent="MaskLayer" unique_id=962510846]
+material = SubResource("ShaderMaterial_mask")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
