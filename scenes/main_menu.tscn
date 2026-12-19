@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://bnyutwybxqxpu" path="res://src/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" uid="uid://c0edri3gfe413" path="res://resources/main.tres" id="2_theme"]
 [ext_resource type="Texture2D" uid="uid://cyemaximy66wa" path="res://assets/images/ui/main_menu/ground_surface.png" id="3_ground"]
-[ext_resource type="Texture2D" uid="uid://cjfseocqbsvl1" path="res://assets/images/ui/main_menu/glowing_block.png" id="4_block"]
-[ext_resource type="Texture2D" uid="uid://dwdvt5tjlgvsx" path="res://assets/images/ui/main_menu/title.png" id="5_title"]
+[ext_resource type="Texture2D" uid="uid://csobdeegndcvs" path="res://assets/images/ui/main_menu/glowing_block.png" id="4_block"]
+[ext_resource type="Texture2D" uid="uid://ytbcxhtpaiuk" path="res://assets/images/ui/main_menu/title.png" id="5_title"]
 [ext_resource type="Script" uid="uid://c18pxg2pr7ypl" path="res://src/ui/menu_btn.gd" id="6_btn"]
 [ext_resource type="Texture2D" uid="uid://fxfc828enon6" path="res://assets/images/ui/main_menu/btn_start.png" id="7_start"]
 [ext_resource type="Texture2D" uid="uid://t6vpuhw7op81" path="res://assets/images/ui/main_menu/btn_settings.png" id="8_settings"]
@@ -15,6 +15,28 @@
 [ext_resource type="Shader" uid="uid://dpp5xoonw8rcq" path="res://resources/shaders/menu_glitch.gdshader" id="14_glitch_shader"]
 [ext_resource type="Script" uid="uid://c6bk2kcvt2jwn" path="res://src/ui/menu_masks.gd" id="15_masks"]
 [ext_resource type="Shader" uid="uid://cih73lslypfbp" path="res://resources/shaders/menu_mask.gdshader" id="16_mask_shader"]
+[ext_resource type="Shader" uid="uid://i1kd2xov631k" path="res://resources/shaders/menu_rainbow_arch.gdshader" id="17_arch_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_arch"]
+shader = ExtResource("17_arch_shader")
+shader_parameter/center = Vector2(0.5, 0.7)
+shader_parameter/radius = Vector2(0.5, 0.67)
+shader_parameter/ring_count = 4.0
+shader_parameter/ring_curve = 2.2
+shader_parameter/line_width = 0.13
+shader_parameter/flow_speed = 0.35
+shader_parameter/brightness = 1.0
+shader_parameter/color_white = Color(1, 1, 0.97, 1)
+shader_parameter/color_gold = Color(1, 0.88, 0.62, 1)
+shader_parameter/glow = 0.45
+shader_parameter/inner_fade = 0.16
+shader_parameter/outer_fade_start = 1.0
+shader_parameter/outer_fade_end = 1.22
+shader_parameter/center_color = Color(0.52, 0.76, 1, 1)
+shader_parameter/center_glow = 1.25
+shader_parameter/center_size = 0.15
+shader_parameter/ripple_speed = 0.32
+shader_parameter/ripple_strength = 0.7
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_start"]
 atlas = ExtResource("7_start")
@@ -54,6 +76,14 @@ theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
 metadata/_edit_lock_ = true
 
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1202159898]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Background" type="Panel" parent="." unique_id=188175928]
 layout_mode = 1
 anchors_preset = 15
@@ -72,12 +102,29 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Ground" type="TextureRect" parent="GlitchEffect" unique_id=1520872396]
-modulate = Color(0.12685117, 0.14356673, 0.29584318, 1)
+[node name="RainbowArch" type="ColorRect" parent="GlitchEffect" unique_id=1904202601]
+material = SubResource("ShaderMaterial_arch")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -639.0
+offset_top = -209.0
+offset_right = -639.0
+offset_bottom = -209.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.007562, 1.519718)
+mouse_filter = 2
+
+[node name="Ground" type="TextureRect" parent="GlitchEffect" unique_id=1520872396]
+modulate = Color(0.90588236, 0.9607843, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 70.0
+offset_bottom = 70.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -85,7 +132,7 @@ texture = ExtResource("3_ground")
 expand_mode = 1
 
 [node name="Block0" type="TextureRect" parent="GlitchEffect" unique_id=669058858]
-modulate = Color(0.39215687, 0.43137255, 0.70980394, 1)
+modulate = Color(0.41653833, 0.7152359, 1, 1)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -103,7 +150,6 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Block1" type="TextureRect" parent="GlitchEffect" unique_id=99625736]
-modulate = Color(0.28627452, 0.36078432, 0.6627451, 1)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -121,7 +167,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Block2" type="TextureRect" parent="GlitchEffect" unique_id=1975880188]
-modulate = Color(0.1882353, 0.20392157, 0.23921569, 1)
+modulate = Color(0.0028865936, 0.1986306, 0.80198693, 0.77254903)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
