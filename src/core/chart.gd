@@ -188,7 +188,7 @@ func _validate_events(errors: Array, label: String, events: Array) -> void:
 		if e.end_ms < e.start_ms - 0.0001:
 			errors.append("%s 的事件 end 早于 start（属性 %s）" % [label, e.property])
 			continue
-		if last_end.has(e.property):
-			if e.start_ms < float(last_end[e.property]) - 0.0001:
+		if last_end.has("%s#%d" % [e.property, e.layer]):
+			if e.start_ms < float(last_end["%s#%d" % [e.property, e.layer]]) - 0.0001:
 				errors.append("%s 的属性 %s 有重叠事件" % [label, e.property])
-		last_end[e.property] = e.end_ms
+		last_end["%s#%d" % [e.property, e.layer]] = e.end_ms

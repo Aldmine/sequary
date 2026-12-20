@@ -1,5 +1,7 @@
 extends Node
 
+signal display_changed
+
 const SETTINGS_PATH := "user://sequary_settings.cfg"
 const EXTERNAL_PATH := "user://loaded_charts.cfg"
 const IMPORT_DIR := "user://user_charts"
@@ -22,7 +24,17 @@ var settings := {
 	"practice_pause_miss": false,
 	"practice_pause_nbad": false,
 	"multi_highlight": true,
+	"render_scale": 1,
+	"texture_filter": "linear",
+	"vsync": false,
+	"renderer": "opengl",
+	"device_tier": "",
 }
+
+const GPU_SOFTWARE := ["swiftshader", "llvmpipe", "softpipe", "software", "basic render"]
+const GPU_LOW := ["adreno 50", "adreno 505", "adreno 506", "mali-400", "mali-450", "mali-t7", "tegra"]
+const GPU_MEDIUM := ["adreno 61", "mali-g52", "mali-g57", "intel hd", "hd graphics", "uhd graphics", "vega 3", "vega 6", "vega 8"]
+const GPU_HIGH := ["adreno 66", "adreno 73", "mali-g76", "mali-g78", "apple", "geforce", "rtx", "gtx", "radeon rx", "arc"]
 
 var selected_chart_path := ""
 var last_result: Dictionary = {}
@@ -34,6 +46,12 @@ var _external_loaded := false
 
 func _ready() -> void:
 	_load_settings()
+	if str(settings["device_tier"]) == "":
+		settings["device_tier"] = _detect_device_tier()
+		save_settings()
+	if not vulkan_allowed():
+		settings["renderer"] = "opengl"
+	_sync_renderer_override()
 	_apply_display_settings()
 	_apply_audio_settings.call_deferred()
 
@@ -53,6 +71,13 @@ func _load_settings() -> void:
 		settings["practice_pause_miss"] = bool(cf.get_value("practice", "pause_miss", false))
 		settings["practice_pause_nbad"] = bool(cf.get_value("practice", "pause_nbad", false))
 		settings["multi_highlight"] = bool(cf.get_value("display", "multi_highlight", true))
+		settings["render_scale"] = clampi(int(cf.get_value("display", "render_scale", 1)), 1, 4)
+		var tf := str(cf.get_value("display", "texture_filter", "linear"))
+		settings["texture_filter"] = "nearest" if tf == "nearest" else "linear"
+		settings["vsync"] = bool(cf.get_value("display", "vsync", false))
+		var rr := str(cf.get_value("display", "renderer", "opengl"))
+		settings["renderer"] = "vulkan" if rr == "vulkan" else "opengl"
+		settings["device_tier"] = str(cf.get_value("device", "tier", ""))
 
 func save_settings() -> void:
 	var cf := ConfigFile.new()
@@ -68,6 +93,11 @@ func save_settings() -> void:
 	cf.set_value("practice", "pause_miss", bool(settings["practice_pause_miss"]))
 	cf.set_value("practice", "pause_nbad", bool(settings["practice_pause_nbad"]))
 	cf.set_value("display", "multi_highlight", bool(settings["multi_highlight"]))
+	cf.set_value("display", "render_scale", int(settings["render_scale"]))
+	cf.set_value("display", "texture_filter", str(settings["texture_filter"]))
+	cf.set_value("display", "vsync", bool(settings["vsync"]))
+	cf.set_value("display", "renderer", str(settings["renderer"]))
+	cf.set_value("device", "tier", str(settings["device_tier"]))
 	cf.save(SETTINGS_PATH)
 	_apply_audio_settings()
 	_apply_display_settings()
@@ -112,6 +142,97 @@ func set_chart_offset_ms(value: int) -> void:
 	settings["chart_offset_ms"] = clampi(value, -500, 500)
 	save_settings()
 
+func set_render_scale(divisor: int) -> void:
+	settings["render_scale"] = clampi(divisor, 1, 4)
+	save_settings()
+
+func set_texture_filter(mode: String) -> void:
+	settings["texture_filter"] = "nearest" if mode == "nearest" else "linear"
+	save_settings()
+
+func set_vsync(on: bool) -> void:
+	settings["vsync"] = on
+	save_settings()
+
+func set_renderer(mode: String) -> void:
+	var next := "vulkan" if mode == "vulkan" else "opengl"
+	if next == "vulkan" and not vulkan_allowed():
+		next = "opengl"
+	settings["renderer"] = next
+	save_settings()
+	_sync_renderer_override()
+
+func vulkan_allowed() -> bool:
+	return str(settings.get("device_tier", "")) != "low"
+
+func renderer_override_path() -> String:
+	if OS.has_feature("template"):
+		return OS.get_executable_path().get_base_dir().path_join("override.cfg")
+	return ProjectSettings.globalize_path("res://override.cfg")
+
+func _sync_renderer_override() -> void:
+	var path := renderer_override_path()
+	if str(settings["renderer"]) == "vulkan" and vulkan_allowed():
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f != null:
+			f.store_string("[rendering]\n\nrenderer/rendering_method=\"mobile\"\nrendering_device/driver.windows=\"vulkan\"\n")
+			f.close()
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+func _detect_device_tier() -> String:
+	var mem := OS.get_memory_info()
+	var ram_gb := float(mem.get("physical", 0)) / 1073741824.0
+	return classify_device_tier(
+		RenderingServer.get_video_adapter_name(),
+		ram_gb,
+		OS.get_processor_count(),
+		DisplayServer.screen_get_size().x)
+
+func classify_device_tier(gpu_name: String, ram_gb: float, cores: int, screen_x: int) -> String:
+	var tier := _gpu_tier(gpu_name)
+	if tier == "software":
+		return "low"
+	if tier == "low":
+		if ram_gb <= 0.0 or ram_gb <= 4.0 or cores <= 4:
+			return "low"
+		return "medium"
+	if tier == "medium":
+		if ram_gb > 0.0 and ram_gb <= 4.0:
+			return "low"
+		if ram_gb > 0.0 and ram_gb <= 6.0 and screen_x > 1920:
+			return "low"
+		return "medium"
+	if tier == "high":
+		if ram_gb <= 0.0 or ram_gb >= 6.0:
+			return "high"
+		return "medium"
+	if ram_gb > 0.0 and ram_gb <= 4.0:
+		return "low"
+	if cores > 0 and cores <= 2:
+		return "low"
+	if cores > 0 and cores <= 4 and ram_gb > 0.0 and ram_gb <= 6.0:
+		return "low"
+	return "medium"
+
+func _gpu_tier(gpu_name: String) -> String:
+	var n := gpu_name.to_lower()
+	if n.strip_edges() == "":
+		return "unknown"
+	for k in GPU_SOFTWARE:
+		if n.contains(str(k)):
+			return "software"
+	for k in GPU_LOW:
+		if n.contains(str(k)):
+			return "low"
+	for k in GPU_MEDIUM:
+		if n.contains(str(k)):
+			return "medium"
+	for k in GPU_HIGH:
+		if n.contains(str(k)):
+			return "high"
+	return "unknown"
+
 func _apply_audio_settings() -> void:
 	var v := clampf(float(settings["master_volume"]), 0.0, 1.0)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.0001)))
@@ -140,8 +261,15 @@ func hit_sfx_db() -> float:
 	return linear_to_db(maxf(clampf(float(settings["hit_sfx_volume"]), 0.0, 1.0), 0.0001))
 
 func _apply_display_settings() -> void:
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var win := get_tree().root
+	if win != null:
+		win.content_scale_factor = 1.0
+		win.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST \
+			if str(settings["texture_filter"]) == "nearest" else Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED \
+		if bool(settings["vsync"]) else DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0 if bool(settings["fps_unlimited"]) else int(settings["max_fps"])
+	display_changed.emit()
 
 
 func list_charts() -> Array:

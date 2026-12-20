@@ -81,6 +81,54 @@ border_color = Color(1, 1, 1, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
 bg_color = Color(0.05, 0.05, 0.07, 1)
 
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_6mipg"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_psxlf"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_toqvp"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_f7poh"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ew7vv"]
+bg_color = Color(0.44190615, 0.26710892, 0.4694708, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_huikn"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f7poh"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toqvp"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(0.4565935, 0.2783298, 0.48659307, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_es4n0"]
+content_margin_left = 8.0
+content_margin_top = 0.0
+content_margin_right = 8.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+
 [resource]
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
@@ -114,7 +162,20 @@ LineEdit/colors/selection_color = Color(0.8156863, 0.40392157, 0.68235296, 0.501
 LineEdit/font_sizes/font_size = 30
 LineEdit/fonts/font = SubResource("FontVariation_r6d6q")
 LineEdit/styles/normal = SubResource("StyleBoxFlat_6wm04")
+MarginContainer/constants/margin_bottom = 16
+MarginContainer/constants/margin_left = 16
+MarginContainer/constants/margin_right = 16
+MarginContainer/constants/margin_top = 16
+OptionButton/icons/arrow = ExtResource("3_wei5n")
 Panel/styles/panel = SubResource("StyleBoxFlat_page")
+PopupMenu/font_sizes/font_size = 28
+PopupMenu/fonts/font = SubResource("FontVariation_5dd4i")
+PopupMenu/icons/radio_checked = SubResource("PlaceholderTexture2D_6mipg")
+PopupMenu/icons/radio_checked_disabled = SubResource("PlaceholderTexture2D_psxlf")
+PopupMenu/icons/radio_unchecked = SubResource("PlaceholderTexture2D_toqvp")
+PopupMenu/icons/radio_unchecked_disabled = SubResource("PlaceholderTexture2D_f7poh")
+PopupMenu/styles/hover = SubResource("StyleBoxFlat_ew7vv")
+PopupMenu/styles/panel = SubResource("StyleBoxFlat_huikn")
 SpinBox/constants/buttons_vertical_separation = 12
 SpinBox/constants/field_and_buttons_separation = 8
 SpinBox/icons/down = ExtResource("3_wei5n")
@@ -125,4 +186,11 @@ SpinBox/icons/up = ExtResource("4_psxlf")
 SpinBox/icons/up_disabled = ExtResource("4_psxlf")
 SpinBox/icons/up_hover = ExtResource("4_psxlf")
 SpinBox/icons/up_pressed = ExtResource("4_psxlf")
+TabContainer/font_sizes/font_size = 30
+TabContainer/fonts/font = SubResource("FontVariation_5dd4i")
+TabContainer/styles/panel = SubResource("StyleBoxFlat_f7poh")
+TabContainer/styles/tab_focus = SubResource("StyleBoxFlat_toqvp")
+TabContainer/styles/tab_hovered = SubResource("StyleBoxFlat_es4n0")
+TabContainer/styles/tab_selected = SubResource("StyleBoxFlat_toqvp")
+TabContainer/styles/tab_unselected = SubResource("StyleBoxFlat_es4n0")
 VBoxContainer/constants/separation = 14

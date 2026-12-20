@@ -7,6 +7,7 @@ const DEFAULT_DESIGN_LEN := 200.0
 
 var spec: NoteSpec = null
 var recorded_grade := -1
+var flick_armed := false
 var fading := false
 
 var progress := 0.0

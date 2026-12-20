@@ -119,10 +119,14 @@ static func is_timing_graded(type: String) -> bool:
 	return type == NoteSpec.TYPE_TAP
 
 static func max_window_ms(type: String) -> float:
+	if type == NoteSpec.TYPE_FLICK:
+		return NBAD_MS
 	return NBAD_MS if is_timing_graded(type) else PERFECT_MS
 
 static func grade_for(type: String, dt_ms: float) -> int:
 	var ad := absf(dt_ms)
+	if type == NoteSpec.TYPE_FLICK:
+		return Grade.PERFECT if ad <= NBAD_MS else -1
 	if is_timing_graded(type):
 		if ad <= PERFECT_MS:
 			return Grade.PERFECT

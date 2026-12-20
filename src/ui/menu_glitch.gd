@@ -9,6 +9,7 @@ var _cap: AudioEffectCapture
 var _cap_index := -1
 var _energy := 0.0
 var _level := 0.0
+var freeze_boost := false
 
 @onready var _rect: ColorRect = $Rect
 @onready var _mat: ShaderMaterial = _rect.material
@@ -34,6 +35,8 @@ func _process(delta: float) -> void:
 	_level = clampf(_energy * vol * vol / FULL * GAIN, 0.0, 1.0)
 	if _level < 0.004:
 		_level = 0.0
+	if freeze_boost:
+		_level = clampf(_level * 2.0, 0.0, 1.0)
 	_mat.set_shader_parameter("strength", _level)
 
 func level() -> float:

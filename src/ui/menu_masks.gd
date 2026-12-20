@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const TICK := 6.0
+const TICK := 3
 const SPAWN_CHANCE := 0.5
 const GRAY_CHANCE := 0.7
 const COUNT_MIN := 1
@@ -8,7 +8,7 @@ const COUNT_MAX := 2
 const WIDTH_MIN := 128.0
 const WIDTH_MAX := 800.0
 const HEIGHT_MIN := 40.0
-const HEIGHT_MAX := 200.0
+const HEIGHT_MAX := 800.0
 const LIFE_MIN := 0.01
 const LIFE_MAX := 0.4
 const FLICKER_STEP := 0.01
@@ -18,8 +18,8 @@ const FLICKER_TICKS_MAX := 3
 const SIZE_JUMP := 5.0
 const MODE_GRAY := 0
 const MODE_INVERT := 1
-const LARGE_AREA := 32000.0
-const LOUD_LOW_DB := -44.0
+const LARGE_AREA := 64000.0
+const LOUD_LOW_DB := -24.0
 const LOUD_WINDOW_SEC := 0.15
 const HOLD_MS_MIN := 20.0
 const HOLD_MS_MAX := 50.0
@@ -49,9 +49,11 @@ var _max_hist := 0
 var _held := PackedVector2Array()
 var _held_i := 0
 var _frame_vol_db := 0.0
+var _glitch
 
 func _ready() -> void:
 	_rng.randomize()
+	_glitch = get_node_or_null("../Glitch")
 	_setup_audio()
 	_sync()
 
@@ -301,6 +303,7 @@ func _start_freeze() -> void:
 		AudioServer.set_bus_mute(_bus_idx, false)
 		return
 	_frozen = true
+	_set_boost(true)
 
 func _stop_freeze() -> void:
 	_frozen = false
@@ -309,6 +312,11 @@ func _stop_freeze() -> void:
 		_out.stop()
 	if _bus_idx >= 0 and _bus_idx < AudioServer.bus_count:
 		AudioServer.set_bus_mute(_bus_idx, false)
+	_set_boost(false)
+
+func _set_boost(on: bool) -> void:
+	if _glitch != null and is_instance_valid(_glitch):
+		_glitch.freeze_boost = on
 
 func _fill_loop(avail: int) -> PackedVector2Array:
 	var buf := PackedVector2Array()

@@ -9,7 +9,6 @@ const BLOCK_SPEED_MAX := 15.0
 const BLOCK_SEG_MIN := 2.0
 const BLOCK_SEG_MAX := 4.0
 const GYRO_MAX_DEG := 18.0
-const GYRO_RETURN := 2.2
 const GYRO_SMOOTH := 14.0
 const DROP_FRAC_START := 160.0 / 991.0
 const DROP_FRAC_RIGHT := 200.0 / 991.0
@@ -26,7 +25,7 @@ var _block_to: Array[float] = []
 var _block_dur: Array[float] = []
 var _block_t: Array[float] = []
 var _rng := RandomNumberGenerator.new()
-var _title: TextureRect
+var _title: MenuTitle
 var _title_base_y := 0.0
 var _anim_t := 0.0
 var _gyro_angle := Vector2.ZERO
@@ -57,7 +56,7 @@ func _ready() -> void:
 			_block_to.append(_rand_block_speed())
 			_block_dur.append(_rng.randf_range(BLOCK_SEG_MIN, BLOCK_SEG_MAX))
 			_block_t.append(0.0)
-	_title = $GlitchEffect/Title
+	_title = $GlitchEffect/Title as MenuTitle
 	_title_base_y = _title.position.y
 	get_viewport().size_changed.connect(_fit)
 	_fit()
@@ -100,10 +99,11 @@ func _update_gyro(delta: float) -> void:
 	var limit := deg_to_rad(GYRO_MAX_DEG)
 	if _gyro_angle.length() > limit:
 		_gyro_angle = _gyro_angle.normalized() * limit
-	_gyro_angle = _gyro_angle.lerp(Vector2.ZERO, clampf(delta * GYRO_RETURN, 0.0, 1.0))
 	_tilt = _gyro_angle / limit
 	for b in _btns:
 		b.tilt = _tilt
+	if _title != null:
+		_title.tilt = _tilt
 
 func tilt() -> Vector2:
 	return _tilt

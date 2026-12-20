@@ -31,7 +31,7 @@ func _transit(path: String) -> void:
 	var out := create_tween()
 	out.tween_property(_rect, "color:a", 1.0, DURATION)
 	await out.finished
-	get_tree().change_scene_to_file(path)
+	_swap_scene(path)
 	var music := get_tree().root.get_node_or_null("MenuMusic")
 	if music != null:
 		music.call("set_paused", path != "res://scenes/main_menu.tscn")
@@ -52,6 +52,23 @@ func _drain() -> void:
 		var next := _pending
 		_pending = ""
 		_transit(next)
+
+func _swap_scene(path: String) -> void:
+	var stage := get_tree().get_first_node_in_group("stage")
+	if stage != null and stage.has_method("change_scene"):
+		stage.call("change_scene", path)
+	else:
+		get_tree().change_scene_to_file(path)
+
+func reload_scene() -> void:
+	_reload_now.call_deferred()
+
+func _reload_now() -> void:
+	var stage := get_tree().get_first_node_in_group("stage")
+	if stage != null and stage.has_method("reload_scene"):
+		stage.call("reload_scene")
+	else:
+		get_tree().reload_current_scene()
 
 func _quit() -> void:
 	_state = OUT

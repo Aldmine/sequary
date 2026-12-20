@@ -6,7 +6,7 @@ const BEAT_ORIGIN_MS := 10.0
 
 const LINE_TOP := 28.0
 const LINE_BOTTOM := 29.0
-const LINE_THICK := 2.0
+const LINE_THICK := 4.0
 const LABEL_W := 72.0
 const LABEL_SIZE := 37
 
@@ -33,6 +33,7 @@ var _labels: Array[int] = [0, 0, 0, 0]
 var _judged: Array[bool] = [false, false, false, false]
 var _flashes: Array[Dictionary] = []
 var _now_override := -1.0
+var _touch_down := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -82,11 +83,17 @@ func _process(delta: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		if mb.device == InputEvent.DEVICE_ID_EMULATION:
+			return
+		if _touch_down:
+			return
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			try_judge(_u_ms())
 			accept_event()
 	elif event is InputEventScreenTouch:
-		if (event as InputEventScreenTouch).pressed:
+		var st := event as InputEventScreenTouch
+		_touch_down = st.pressed
+		if st.pressed:
 			try_judge(_u_ms())
 			accept_event()
 

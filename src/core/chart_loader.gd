@@ -92,9 +92,9 @@ static func from_dict(data: Dictionary, source_path: String = "") -> Dictionary:
 			continue
 		var n := NoteSpec.new()
 		n.id = str(nd.get("id", "note_%d" % chart.notes.size()))
-		n.type = str(raw_type)
+		n.type = NoteSpec.normalize_type(str(raw_type))
 		if n.type != NoteSpec.TYPE_TAP \
-				and n.type != NoteSpec.TYPE_DRAG and n.type != NoteSpec.TYPE_SLIDE:
+				and n.type != NoteSpec.TYPE_DRAG and n.type != NoteSpec.TYPE_FLICK:
 			errors.append("音符 %s 类型非法: %s" % [n.id, n.type])
 			continue
 		n.path_id = str(raw_path)
@@ -159,6 +159,7 @@ static func _parse_events(raw, kind: String, label: String, chart: Chart, errors
 		e.start = float(ed.get("start", 0.0))
 		e.end = float(ed.get("end", e.start))
 		e.easing = float(ed.get("easing", 1.0))
+		e.layer = int(ed.get("layer", 0))
 		if e.end < e.start - 0.0001:
 			errors.append("%s 的事件 end 早于 start（属性 %s）" % [label, e.property])
 			continue

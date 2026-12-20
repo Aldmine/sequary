@@ -29,6 +29,7 @@ const FRAMES: Array[Texture2D] = [
 
 var _t := 0.0
 var _frame := 0
+var _started := false
 
 func _ready() -> void:
 	centered = true
@@ -36,6 +37,9 @@ func _ready() -> void:
 	texture = FRAMES[0]
 
 func _process(delta: float) -> void:
+	if not _started:
+		_started = true
+		return
 	_t += delta
 	var n := FRAMES.size()
 	var idx := clampi(int(ceilf(_t * FRAME_RATE)) - 1, 0, n - 1)

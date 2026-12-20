@@ -3,12 +3,12 @@ extends Node2D
 const SRC := {
 	"tap": preload("res://assets/images/notes/t.png"),
 	"drag": preload("res://assets/images/notes/d.png"),
-	"slide": preload("res://assets/images/notes/f.png"),
+	"flick": preload("res://assets/images/notes/f.png"),
 }
 const SRC_MULTI := {
 	"tap": preload("res://assets/images/notes/t_multi.png"),
 	"drag": preload("res://assets/images/notes/d_multi.png"),
-	"slide": preload("res://assets/images/notes/f_multi.png"),
+	"flick": preload("res://assets/images/notes/f_multi.png"),
 }
 
 static var _cache := {}

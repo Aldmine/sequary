@@ -3,7 +3,13 @@ extends RefCounted
 
 const TYPE_TAP := "tap"
 const TYPE_DRAG := "drag"
-const TYPE_SLIDE := "slide"
+const TYPE_FLICK := "flick"
+const LEGACY_TYPE_SLIDE := "slide"
+
+static func normalize_type(raw: String) -> String:
+	if raw == LEGACY_TYPE_SLIDE:
+		return TYPE_FLICK
+	return raw
 
 var id: String = ""
 var type: String = TYPE_TAP
@@ -81,5 +87,5 @@ func display_name() -> String:
 	match type:
 		TYPE_TAP: return "Tap"
 		TYPE_DRAG: return "Drag"
-		TYPE_SLIDE: return "Slide"
+		TYPE_FLICK: return "Flick"
 	return type

@@ -11,11 +11,15 @@ config_version=5
 [application]
 
 config/name="Sequary"
-run/main_scene="res://scenes/main_menu.tscn"
-config/features=PackedStringArray("4.8", "Mobile")
+run/main_scene="res://scenes/stage.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0.14117648, 1)
 config/icon="uid://bb7b551dghco3"
 config/windows_native_icon="res://icon.ico"
+
+[audio]
+
+driver/output_latency=10
 
 [autoload]
 
@@ -28,7 +32,7 @@ MenuMusic="*res://scenes/menu_music.tscn"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/stretch/mode="canvas_items"
+window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
@@ -43,6 +47,6 @@ sensors/enable_gyroscope=true
 [rendering]
 
 rendering_device/driver.windows="d3d12"
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)

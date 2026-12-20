@@ -3,7 +3,7 @@ extends Node2D
 const HIT_SFX := {
 	NoteSpec.TYPE_TAP: preload("res://assets/audio/click_0.ogg"),
 	NoteSpec.TYPE_DRAG: preload("res://assets/audio/click_1.ogg"),
-	NoteSpec.TYPE_SLIDE: preload("res://assets/audio/click_2.ogg"),
+	NoteSpec.TYPE_FLICK: preload("res://assets/audio/click_2.ogg"),
 }
 const HIT_SFX_VOICES := 6
 const DISPLAY_SLEW := 0.05
@@ -44,7 +44,7 @@ var active: Array = []
 var block_views: Array = []
 var pointers: Dictionary = {}
 var _touches: Dictionary = {}
-var _pointer_hit_frame: Dictionary = {}
+var _multi_used: Dictionary = {}
 var annotation_views: Array = []
 
 var total_notes := 0
@@ -66,6 +66,7 @@ var autoplay := false
 var practice := false
 var practice_from_ms := 0.0
 var practice_to_ms := 0.0
+var practice_speed := 1.0
 var auto_pause_miss := false
 var auto_pause_nbad := false
 var _auto_pause_at := -1.0
@@ -222,6 +223,7 @@ func seek_ms(t: float, sync_audio: bool = true) -> void:
 	_clock_ms = t
 	display_ms = t
 	_disp_i = 0.0
+	_multi_used.clear()
 
 	_seeking = true
 	for v in active:
@@ -274,6 +276,11 @@ func set_practice_range(from_ms: float, to_ms: float) -> void:
 	practice_from_ms = clampf(from_ms, 0.0, _total_duration_ms())
 	practice_to_ms = clampf(to_ms, practice_from_ms, _total_duration_ms())
 
+func set_practice_speed(v: float) -> void:
+	practice_speed = clampf(v, 0.05, 4.0)
+	if audio != null:
+		audio.pitch_scale = practice_speed
+
 func set_auto_pause(kind: String, on: bool) -> void:
 	if kind == "miss":
 		auto_pause_miss = on
@@ -308,7 +315,7 @@ func _process(delta: float) -> void:
 			speed = 8.0
 		elif _autoinput:
 			speed = 2.0
-		_clock_ms += delta * 1000.0 * speed
+		_clock_ms += delta * 1000.0 * speed * practice_speed
 		time_ms = _clock_ms
 		display_ms = time_ms
 		_disp_i = 0.0
@@ -359,8 +366,7 @@ func _music_time_ms() -> float:
 	if audio.stream == null or not audio.playing:
 		return time_ms
 	var pos := audio.get_playback_position() \
-		+ AudioServer.get_time_since_last_mix() \
-		- AudioServer.get_output_latency()
+		+ (AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()) * audio.pitch_scale
 	return maxf(chart.to_chart_ms(pos * 1000.0), chart.start_ms())
 
 func _advance_display(delta: float, audio_ms: float) -> void:
@@ -370,7 +376,7 @@ func _advance_display(delta: float, audio_ms: float) -> void:
 		_disp_i = 0.0
 		return
 	_disp_i = clampf(_disp_i + err * delta * DISPLAY_KI, -DISPLAY_SLEW, DISPLAY_SLEW)
-	display_ms += delta * 1000.0 * (1.0 + clampf(err * DISPLAY_KP + _disp_i, -DISPLAY_SLEW, DISPLAY_SLEW))
+	display_ms += delta * 1000.0 * practice_speed * (1.0 + clampf(err * DISPLAY_KP + _disp_i, -DISPLAY_SLEW, DISPLAY_SLEW))
 
 func _on_audio_finished() -> void:
 	if state == State.PLAYING:
@@ -397,11 +403,7 @@ func _spawn_note(spec: NoteSpec) -> void:
 	spec.end_color = eb.color_at(spec.time_ms) if eb != null else Color.WHITE
 	active.append(view)
 
-func _update_view(view: NoteView, t: float, jt: float = -1.0) -> void:
-	var j := t if jt < 0.0 else jt
-	if view.recorded_grade >= 0 and not view.fading:
-		return
-	var spec: NoteSpec = view.spec
+func _note_sample(spec: NoteSpec, t: float, fading: bool = false) -> Dictionary:
 	var p_raw := spec.progress_raw(t)
 	var p := clampf(p_raw, 0.0, 1.0)
 	var sb: BlockSpec = null
@@ -428,15 +430,27 @@ func _update_view(view: NoteView, t: float, jt: float = -1.0) -> void:
 		dir = dir.normalized()
 	else:
 		dir = Vector2.RIGHT
+	var wp := start.lerp(end, p_raw if fading else p)
+	return {
+		"p": p,
+		"pos": Vector2(wp.x, -wp.y),
+		"rot": -_note_angle(BlockSpec.direction_of(sp, se), BlockSpec.direction_of(ep, ee), p),
+		"edge_len": _note_edge_len(BlockSpec.length_of(sp, se), BlockSpec.length_of(ep, ee), p),
+		"color": spec.color_at(p),
+		"dir": dir,
+		"landing": end,
+	}
 
-	var wp := start.lerp(end, p_raw if view.fading else p)
-	view.position = Vector2(wp.x, -wp.y)
-	view.rotation = -_note_angle(BlockSpec.direction_of(sp, se),
-		BlockSpec.direction_of(ep, ee), p)
-	view.apply_edge_len(_note_edge_len(BlockSpec.length_of(sp, se),
-		BlockSpec.length_of(ep, ee), p))
-	var col := spec.color_at(p)
-	view.update_visual(p, col, dir)
+func _update_view(view: NoteView, t: float, jt: float = -1.0) -> void:
+	var j := t if jt < 0.0 else jt
+	if view.recorded_grade >= 0 and not view.fading:
+		return
+	var spec: NoteSpec = view.spec
+	var s := _note_sample(spec, t, view.fading)
+	view.position = s["pos"]
+	view.rotation = s["rot"]
+	view.apply_edge_len(s["edge_len"])
+	view.update_visual(s["p"], s["color"], s["dir"])
 
 	if view.fading:
 		return
@@ -451,7 +465,7 @@ func _update_view(view: NoteView, t: float, jt: float = -1.0) -> void:
 		return
 
 	if _autoinput and j >= spec.time_ms and view.recorded_grade < 0:
-		_auto_play_note(view, end)
+		_auto_play_note(view, s["landing"])
 
 	match spec.type:
 		"drag":
@@ -459,30 +473,32 @@ func _update_view(view: NoteView, t: float, jt: float = -1.0) -> void:
 			if ad <= Judgment.PERFECT_MS:
 				var zone := _hit_zone(spec, t)
 				for id in pointers:
-					if not _pointer_free(id):
-						continue
 					if _in_zone(zone, pointers[id]):
-						_pointer_use(id)
 						_judge(view, Judgment.Grade.PERFECT)
 						return
 			elif j > spec.time_ms + Judgment.PERFECT_MS:
 				_judge(view, Judgment.Grade.MISS)
-		"slide":
-			if j > spec.time_ms + Judgment.PERFECT_MS:
+		"flick":
+			if view.flick_armed:
+				if j >= spec.time_ms:
+					_judge(view, Judgment.Grade.PERFECT, spec.time_ms)
+			elif j > spec.time_ms + Judgment.NBAD_MS:
 				_judge(view, Judgment.Grade.MISS)
 		_:
 			if j > spec.time_ms + Judgment.NBAD_MS:
 				_judge(view, Judgment.Grade.MISS)
 
 func _auto_play_note(view: NoteView, landing: Vector2) -> void:
+	var pid := int(view.get_instance_id())
 	match view.spec.type:
 		"tap":
-			_pointer_down(99, landing)
-			_pointer_up(99)
+			_pointer_down(pid, landing)
+			_pointer_up(pid)
 		"drag":
-			pointers[99] = landing
-		"slide":
-			_pointer_move(99, landing)
+			pointers[pid] = landing
+		"flick":
+			_pointer_move(pid, landing)
+			_pointer_up(pid)
 
 func _note_angle(d0: Vector2, d1: Vector2, p: float) -> float:
 	var a0 := d0.angle() if d0 != Vector2.ZERO else NAN
@@ -553,6 +569,7 @@ func _retire(view: NoteView) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if state != State.PLAYING:
 		return
+	_sync_input_time()
 
 	if event is InputEventScreenTouch:
 		var wp := _screen_to_world(event.position)
@@ -579,6 +596,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _touches.is_empty() and pointers.has(0):
 			_pointer_move(0, _screen_to_world(event.position))
 
+func _sync_input_time() -> void:
+	if _use_internal_clock or _awaiting_song:
+		return
+	if audio.stream == null or not audio.playing or audio.stream_paused:
+		return
+	time_ms = _music_time_ms()
+
 func _screen_to_world(screen_pos: Vector2) -> Vector2:
 	var p := get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 	return Vector2(p.x, -p.y)
@@ -587,8 +611,6 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 	if autoplay:
 		return
 	pointers[id] = pos
-	if not _pointer_free(id):
-		return
 	var best: NoteView = null
 	var best_dt := INF
 	for view in active:
@@ -598,6 +620,8 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 		if spec.is_demo:
 			continue
 		if spec.type != NoteSpec.TYPE_TAP and spec.type != NoteSpec.TYPE_DRAG:
+			continue
+		if not _multi_allow(spec, id):
 			continue
 		var dt := absf(time_ms - spec.time_ms)
 		if dt > Judgment.max_window_ms(spec.type):
@@ -612,25 +636,27 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 	var grade := Judgment.grade_for(best.spec.type, time_ms - best.spec.time_ms)
 	if grade < 0:
 		return
-	_pointer_use(id)
-	_judge(best, grade)
+	_multi_use(best.spec, id)
+	_judge(best, grade, time_ms)
 
 func _pointer_move(id: int, pos: Vector2) -> void:
 	if autoplay:
 		return
 	pointers[id] = pos
-	if not _pointer_free(id):
-		return
 	var best: NoteView = null
 	var best_dt := INF
 	for view in active:
 		if not is_instance_valid(view) or view.recorded_grade >= 0:
 			continue
 		var spec: NoteSpec = view.spec
-		if spec.is_demo or spec.type != NoteSpec.TYPE_SLIDE:
+		if spec.is_demo or spec.type != NoteSpec.TYPE_FLICK:
+			continue
+		if view.flick_armed:
+			continue
+		if not _multi_allow(spec, id):
 			continue
 		var dt := absf(time_ms - spec.time_ms)
-		if dt > Judgment.PERFECT_MS:
+		if dt > Judgment.max_window_ms(spec.type):
 			continue
 		if not _in_zone(_hit_zone(spec, time_ms), pos):
 			continue
@@ -639,29 +665,46 @@ func _pointer_move(id: int, pos: Vector2) -> void:
 			best = view
 	if best == null:
 		return
-	_pointer_use(id)
-	_judge(best, Judgment.Grade.PERFECT)
+	var grade := Judgment.grade_for(best.spec.type, time_ms - best.spec.time_ms)
+	if grade < 0:
+		return
+	_multi_use(best.spec, id)
+	if time_ms < best.spec.time_ms:
+		best.flick_armed = true
+	else:
+		_judge(best, grade, time_ms)
 
 func _pointer_up(id: int) -> void:
 	pointers.erase(id)
-	_pointer_hit_frame.erase(id)
 
-func _pointer_free(id: int) -> bool:
-	return int(_pointer_hit_frame.get(id, -1)) != Engine.get_process_frames()
+func _multi_allow(spec: NoteSpec, id: int) -> bool:
+	if not spec.multi or spec.type == NoteSpec.TYPE_DRAG:
+		return true
+	var used: Dictionary = _multi_used.get(int(round(spec.beat * 100000.0)), {})
+	return not used.has(id)
 
-func _pointer_use(id: int) -> void:
-	_pointer_hit_frame[id] = Engine.get_process_frames()
+func _multi_use(spec: NoteSpec, id: int) -> void:
+	if not spec.multi or spec.type == NoteSpec.TYPE_DRAG:
+		return
+	var k := int(round(spec.beat * 100000.0))
+	var used: Dictionary = _multi_used.get(k, {})
+	used[id] = true
+	_multi_used[k] = used
 
 
-func _judge(view: NoteView, grade: int) -> void:
+func _judge(view: NoteView, grade: int, at_ms: float = NAN) -> void:
 	if _seeking:
 		return
 	if view.recorded_grade >= 0:
 		return
+	var fx_ms := display_ms if is_nan(at_ms) else at_ms
+	var fx_pos := Vector2.ZERO
+	if grade != Judgment.Grade.MISS:
+		fx_pos = _note_sample(view.spec, fx_ms)["pos"]
 	view.recorded_grade = grade
 	if view.spec.is_demo:
 		_play_hit_sfx(view.spec.type)
-		_spawn_hit_fx(view.position, grade)
+		_spawn_hit_fx(fx_pos, grade)
 		_retire(view)
 		return
 	judged_count += 1
@@ -677,7 +720,7 @@ func _judge(view: NoteView, grade: int) -> void:
 	_recompute_score()
 	match grade:
 		Judgment.Grade.PERFECT, Judgment.Grade.NBAD:
-			_spawn_hit_fx(view.position, grade)
+			_spawn_hit_fx(fx_pos, grade)
 			_retire(view)
 		_:
 			active.erase(view)
@@ -749,7 +792,6 @@ func pause_game() -> void:
 	audio.stream_paused = true
 	pointers.clear()
 	_touches.clear()
-	_pointer_hit_frame.clear()
 	if pause_layer.has_method("show_pause"):
 		pause_layer.call("show_pause")
 
@@ -788,7 +830,7 @@ func restart_chart() -> void:
 		return
 	if autoplay:
 		Sequary.autoplay_mode = true
-	get_tree().reload_current_scene()
+	Fade.reload_scene()
 
 func quit_to_select() -> void:
 	Sequary.practice_mode = false
