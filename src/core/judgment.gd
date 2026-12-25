@@ -3,12 +3,12 @@ extends RefCounted
 
 enum Grade { PERFECT, NBAD, MISS }
 
-const PERFECT_MS := 60.0
+const PERFECT_MS := 80.0
 const NBAD_MS := 180.0
 
 const DESIGN_SHORT_PX := 720.0
 const DESIGN_SHORT_CM := 10.0
-const MIN_HIT_CM := 4.5
+const MIN_HIT_CM := 8
 const MIN_HIT_LEN := MIN_HIT_CM / DESIGN_SHORT_CM * DESIGN_SHORT_PX
 
 static func min_hit_len_world(zoom: float) -> float:

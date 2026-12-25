@@ -90,7 +90,7 @@ static func add_value(a, b) -> Variant:
 	if a is Color and b is Color:
 		var ca := a as Color
 		var cb := b as Color
-		return Color(ca.r + cb.r, ca.g + cb.g, ca.b + cb.b, ca.a + cb.a)
+		return Color(ca.r * cb.r, ca.g * cb.g, ca.b * cb.b, ca.a * cb.a)
 	if a is PackedVector2Array and b is PackedVector2Array:
 		var pa: PackedVector2Array = a
 		var pb: PackedVector2Array = b

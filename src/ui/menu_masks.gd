@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const TICK := 3
+const TICK := 6
 const SPAWN_CHANCE := 0.5
 const GRAY_CHANCE := 0.7
 const COUNT_MIN := 1

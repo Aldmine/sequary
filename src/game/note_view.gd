@@ -8,6 +8,7 @@ const DEFAULT_DESIGN_LEN := 200.0
 var spec: NoteSpec = null
 var recorded_grade := -1
 var flick_armed := false
+var drag_armed := false
 var fading := false
 
 var progress := 0.0
@@ -42,7 +43,7 @@ func apply_edge_len(len_px: float) -> void:
 	edge_len = maxf(len_px, 0.0)
 	if visual == null or not is_instance_valid(visual) or design_length <= 0.0:
 		return
-	var s := edge_len / design_length if edge_len > 0.0 else 1.0
+	var s := edge_len / design_length
 	visual.scale = Vector2(s, s)
 
 func retire() -> void:

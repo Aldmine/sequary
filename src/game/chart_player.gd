@@ -467,17 +467,30 @@ func _update_view(view: NoteView, t: float, jt: float = -1.0) -> void:
 	if _autoinput and j >= spec.time_ms and view.recorded_grade < 0:
 		_auto_play_note(view, s["landing"])
 
+	if _seeking:
+		return
+
 	match spec.type:
 		"drag":
-			var ad := absf(j - spec.time_ms)
-			if ad <= Judgment.PERFECT_MS:
-				var zone := _hit_zone(spec, t)
-				for id in pointers:
-					if _in_zone(zone, pointers[id]):
-						_judge(view, Judgment.Grade.PERFECT)
-						return
-			elif j > spec.time_ms + Judgment.PERFECT_MS:
-				_judge(view, Judgment.Grade.MISS)
+			if j < spec.time_ms:
+				if spec.time_ms - j <= Judgment.PERFECT_MS:
+					var zone := _hit_zone(spec, t)
+					for id in pointers:
+						if _in_zone(zone, pointers[id]):
+							view.drag_armed = true
+							return
+			elif view.drag_armed:
+				_judge(view, Judgment.Grade.PERFECT, spec.time_ms)
+			else:
+				var ad := j - spec.time_ms
+				if ad <= Judgment.PERFECT_MS:
+					var zone := _hit_zone(spec, t)
+					for id in pointers:
+						if _in_zone(zone, pointers[id]):
+							_judge(view, Judgment.Grade.PERFECT, time_ms)
+							return
+				elif ad > Judgment.PERFECT_MS:
+					_judge(view, Judgment.Grade.MISS)
 		"flick":
 			if view.flick_armed:
 				if j >= spec.time_ms:
@@ -513,16 +526,6 @@ func _note_angle(d0: Vector2, d1: Vector2, p: float) -> float:
 	return a0 + d * clampf(p, 0.0, 1.0)
 
 func _note_edge_len(l0: float, l1: float, p: float) -> float:
-	if l0 <= 0.0001:
-		l0 = NAN
-	if l1 <= 0.0001:
-		l1 = NAN
-	if is_nan(l0) and is_nan(l1):
-		return 0.0
-	if is_nan(l0):
-		return l1
-	if is_nan(l1):
-		return l0
 	return lerpf(l0, l1, clampf(p, 0.0, 1.0))
 
 
@@ -611,8 +614,12 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 	if autoplay:
 		return
 	pointers[id] = pos
-	var best: NoteView = null
-	var best_dt := INF
+	var best_tap: NoteView = null
+	var tap_dt := INF
+	var tap_dist := INF
+	var best_drag: NoteView = null
+	var drag_dt := INF
+	var drag_dist := INF
 	for view in active:
 		if not is_instance_valid(view) or view.recorded_grade >= 0:
 			continue
@@ -628,16 +635,28 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 			continue
 		if not _in_zone(_hit_zone(spec, time_ms), pos):
 			continue
-		if dt < best_dt:
-			best_dt = dt
-			best = view
-	if best == null:
-		return
-	var grade := Judgment.grade_for(best.spec.type, time_ms - best.spec.time_ms)
-	if grade < 0:
-		return
-	_multi_use(best.spec, id)
-	_judge(best, grade, time_ms)
+		var dist := _touch_dist(spec, pos)
+		if spec.type == NoteSpec.TYPE_TAP:
+			if dt < tap_dt - 0.001 or (absf(dt - tap_dt) <= 0.001 and dist < tap_dist):
+				tap_dt = dt
+				tap_dist = dist
+				best_tap = view
+		elif dt < drag_dt - 0.001 or (absf(dt - drag_dt) <= 0.001 and dist < drag_dist):
+			drag_dt = dt
+			drag_dist = dist
+			best_drag = view
+	if best_tap != null:
+		var tg := Judgment.grade_for(best_tap.spec.type, time_ms - best_tap.spec.time_ms)
+		if tg >= 0:
+			_multi_use(best_tap.spec, id)
+			_judge(best_tap, tg, time_ms)
+	if best_drag != null:
+		var dg := Judgment.grade_for(best_drag.spec.type, time_ms - best_drag.spec.time_ms)
+		if dg >= 0:
+			if time_ms < best_drag.spec.time_ms:
+				best_drag.drag_armed = true
+			else:
+				_judge(best_drag, dg, time_ms)
 
 func _pointer_move(id: int, pos: Vector2) -> void:
 	if autoplay:
@@ -645,6 +664,7 @@ func _pointer_move(id: int, pos: Vector2) -> void:
 	pointers[id] = pos
 	var best: NoteView = null
 	var best_dt := INF
+	var best_dist := INF
 	for view in active:
 		if not is_instance_valid(view) or view.recorded_grade >= 0:
 			continue
@@ -660,8 +680,10 @@ func _pointer_move(id: int, pos: Vector2) -> void:
 			continue
 		if not _in_zone(_hit_zone(spec, time_ms), pos):
 			continue
-		if dt < best_dt:
+		var dist := _touch_dist(spec, pos)
+		if dt < best_dt - 0.001 or (absf(dt - best_dt) <= 0.001 and dist < best_dist):
 			best_dt = dt
+			best_dist = dist
 			best = view
 	if best == null:
 		return
@@ -673,6 +695,10 @@ func _pointer_move(id: int, pos: Vector2) -> void:
 		best.flick_armed = true
 	else:
 		_judge(best, grade, time_ms)
+
+func _touch_dist(spec: NoteSpec, pos: Vector2) -> float:
+	var np: Vector2 = _note_sample(spec, time_ms)["pos"]
+	return pos.distance_squared_to(Vector2(np.x, -np.y))
 
 func _pointer_up(id: int) -> void:
 	pointers.erase(id)
